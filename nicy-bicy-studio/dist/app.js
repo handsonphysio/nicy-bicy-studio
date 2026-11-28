@@ -16,7 +16,90 @@ let query = '';
 let sort = 'featured';
 let activeBook = null;
 let returnFocus = null;
+
 let toastTimer;
+
+const tablist = document.querySelector('.series-tabs');
+const seriesTabs = [...tablist.querySelectorAll('[role="tab"]')];
+const seriesPanels = new Map(seriesTabs.map((tab) => {
+  const id = tab.getAttribute('aria-controls');
+  return [id, document.getElementById(id)];
+}));
+let currentSeries = 'all-books';
+
+function seriesForHash(hash) {
+  const target = document.getElementById(hash.slice(1));
+  if (!target) return null;
+  if (target.id === 'collection') return 'all-books';
+  const panel = target.closest('[role="tabpanel"]');
+  return panel && seriesPanels.has(panel.id) ? panel.id : null;
+}
+
+function selectSeries(id) {
+  if (!seriesPanels.has(id)) return;
+  if (currentSeries !== id) {
+    seriesPanels.get(currentSeries).querySelectorAll('video').forEach((video) => video.pause());
+  }
+  currentSeries = id;
+  seriesTabs.forEach((tab) => {
+    const active = tab.getAttribute('aria-controls') === id;
+    tab.setAttribute('aria-selected', String(active));
+    tab.tabIndex = active ? 0 : -1;
+  });
+  seriesPanels.forEach((panel, panelId) => { panel.hidden = panelId !== id; });
+}
+
+function activateSeriesTab(tab) {
+  const id = tab.getAttribute('aria-controls');
+  selectSeries(id);
+  if (window.location.hash !== '#' + id) history.pushState(null, '', '#' + id);
+  tab.focus({ preventScroll: true });
+}
+
+seriesTabs.forEach((tab, index) => {
+  tab.addEventListener('click', () => activateSeriesTab(tab));
+  tab.addEventListener('keydown', (event) => {
+    let next;
+    if (event.key === 'ArrowRight') next = (index + 1) % seriesTabs.length;
+    else if (event.key === 'ArrowLeft') next = (index + seriesTabs.length - 1) % seriesTabs.length;
+    else if (event.key === 'Home') next = 0;
+    else if (event.key === 'End') next = seriesTabs.length - 1;
+    else return;
+    event.preventDefault();
+    activateSeriesTab(seriesTabs[next]);
+  });
+});
+
+function syncSeriesToLocation() {
+  const id = seriesForHash(window.location.hash);
+  if (id) selectSeries(id);
+  else if (!window.location.hash) selectSeries('all-books');
+}
+
+function openCatalogue() {
+  selectSeries('all-books');
+  if (window.location.hash !== '#all-books') history.pushState(null, '', '#all-books');
+}
+
+document.addEventListener('click', (event) => {
+  const link = event.target.closest('a[href^="#"]');
+  if (!link) return;
+  const id = seriesForHash(link.getAttribute('href'));
+  if (id) selectSeries(id);
+}, true);
+
+window.addEventListener('hashchange', syncSeriesToLocation);
+window.addEventListener('popstate', syncSeriesToLocation);
+syncSeriesToLocation();
+tablist.hidden = false;
+if (currentSeries !== 'all-books') {
+  const target = document.getElementById(window.location.hash.slice(1));
+  requestAnimationFrame(() => target?.scrollIntoView({ behavior: 'instant' }));
+}
+
+const colouringTitles = ['amazing-animals', 'cozy-coloring', 'animal-travel'];
+const colouringBooks = colouringTitles.map((id) => books.find((book) => book.id === id)).filter(Boolean);
+
 
 function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -134,8 +217,12 @@ function createCard(book) {
   card.append(art, meta, heading);
   if (book.subtitle) card.append(element('p', 'book-subtitle', book.subtitle));
   card.append(bottom);
-  const buy = purchaseLink(book, 'book-buy');
-  if (buy) card.append(buy);
+  const regionalLinks = purchaseLinks(book, 'book-buy');
+  if (regionalLinks.length) {
+    const buyOptions = element('div', 'book-purchase');
+    buyOptions.append(...regionalLinks);
+    card.append(buyOptions);
+  }
   return card;
 }
 
@@ -169,19 +256,25 @@ function availableVariants(book) {
   return httpsUrl(book.purchaseUrl) ? [{ id: 'default', format: book.format || 'Book', purchaseUrl: book.purchaseUrl, pages: book.pages }] : [];
 }
 
-function purchaseLink(book, className, variant = availableVariants(book)[0]) {
-  const purchaseUrl = !book.sample && variant && httpsUrl(variant.purchaseUrl);
-  if (!purchaseUrl) return null;
-  const caption = className === 'book-buy' ? 'Buy on Amazon' : `Buy ${variant.format.toLowerCase()} on Amazon`;
-  const link = element('a', `button button-dark amazon-link ${className}`, caption);
-  const arrow = element('span', '', '↗');
-  arrow.setAttribute('aria-hidden', 'true');
-  link.append(arrow);
-  link.href = purchaseUrl;
-  link.target = '_blank';
-  link.rel = 'noopener noreferrer';
-  link.setAttribute('aria-label', `Buy ${variant.format.toLowerCase()} on Amazon: ${book.title} (opens in a new tab)`);
-  return link;
+function purchaseLinks(book, className, variant = availableVariants(book)[0]) {
+  if (book.sample || !variant) return [];
+  const retailers = [
+    { label: 'Amazon.ca', url: httpsUrl(variant.purchaseUrl), primary: true },
+    { label: 'Amazon.com', url: httpsUrl(variant.purchaseUrlUS), primary: false },
+  ];
+  return retailers.filter((retailer) => retailer.url).map((retailer) => {
+    const style = retailer.primary ? 'button-dark' : 'button-outline';
+    const caption = className === 'book-buy' ? retailer.label : `Buy on ${retailer.label}`;
+    const link = element('a', `button ${style} amazon-link ${className}`, caption);
+    const arrow = element('span', '', '↗');
+    arrow.setAttribute('aria-hidden', 'true');
+    link.append(arrow);
+    link.href = retailer.url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.setAttribute('aria-label', `Buy ${variant.format.toLowerCase()} on ${retailer.label}: ${book.title} (opens in a new tab)`);
+    return link;
+  });
 }
 
 function openBook(book, trigger) {
@@ -229,8 +322,7 @@ function openBook(book, trigger) {
     if (Number.isInteger(pages) && pages > 0) values.push(element('span', '', `${pages} pages`));
     if (book.language) values.push(element('span', '', book.language));
     specs.replaceChildren(...values);
-    const buy = purchaseLink(book, 'dialog-buy', selectedVariant);
-    buySlot.replaceChildren(...(buy ? [buy] : []));
+    buySlot.replaceChildren(...purchaseLinks(book, 'dialog-buy', selectedVariant));
   }
   updateVariant();
   if (specs.childElementCount) info.append(specs);
@@ -255,6 +347,7 @@ $('.filters').addEventListener('click', (event) => {
 $('#sort').addEventListener('change', (event) => { sort = event.target.value; render(); });
 $('#book-search').addEventListener('input', (event) => { query = event.target.value; render(); });
 $('.search-trigger').addEventListener('click', () => {
+  openCatalogue();
   $('#search-field').hidden = false;
   $('#collection').scrollIntoView({ behavior: scrollBehavior });
   $('#book-search').focus({ preventScroll: true });
@@ -263,6 +356,7 @@ $('#close-search').addEventListener('click', () => {
   query = ''; $('#book-search').value = ''; $('#search-field').hidden = true; render(); $('.search-trigger').focus();
 });
 $('.saved-trigger').addEventListener('click', () => {
+  openCatalogue();
   category = 'Saved'; query = ''; $('#book-search').value = ''; render();
   $('#collection').scrollIntoView({ behavior: scrollBehavior });
   $('.saved-filter').focus({ preventScroll: true });
@@ -327,4 +421,5 @@ window.addEventListener('storage', (event) => {
   } catch { /* Keep the current shelf if another tab writes invalid data. */ }
 });
 $('#year').textContent = new Date().getFullYear();
+$('#colouring-shelf').replaceChildren(...colouringBooks.map(createCard));
 render();

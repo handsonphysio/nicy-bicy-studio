@@ -33,7 +33,8 @@ export const books = [
         "format": "Paperback",
         "asin": "B0HS5Q51V3",
         "pages": 120,
-        "purchaseUrl": "https://www.amazon.ca/dp/B0HS5Q51V3"
+        "purchaseUrl": "https://www.amazon.ca/dp/B0HS5Q51V3",
+        "purchaseUrlUS": "https://www.amazon.com/dp/B0HS5Q51V3"
       }
     ]
   },
@@ -61,7 +62,8 @@ export const books = [
         "format": "Paperback",
         "asin": "B0HQJ2YHVJ",
         "pages": 112,
-        "purchaseUrl": "https://www.amazon.ca/dp/B0HQJ2YHVJ"
+        "purchaseUrl": "https://www.amazon.ca/dp/B0HQJ2YHVJ",
+        "purchaseUrlUS": "https://www.amazon.com/dp/B0HQJ2YHVJ"
       },
       {
         "id": "hardcover",
@@ -96,7 +98,8 @@ export const books = [
         "format": "Paperback",
         "asin": "B0HQVP8HQW",
         "pages": 116,
-        "purchaseUrl": "https://www.amazon.ca/dp/B0HQVP8HQW"
+        "purchaseUrl": "https://www.amazon.ca/dp/B0HQVP8HQW",
+        "purchaseUrlUS": "https://www.amazon.com/dp/B0HQVP8HQW"
       },
       {
         "id": "hardcover",
@@ -131,7 +134,8 @@ export const books = [
         "format": "Paperback",
         "asin": "B0HQKH3ZPV",
         "pages": 116,
-        "purchaseUrl": "https://www.amazon.ca/dp/B0HQKH3ZPV"
+        "purchaseUrl": "https://www.amazon.ca/dp/B0HQKH3ZPV",
+        "purchaseUrlUS": "https://www.amazon.com/dp/B0HQKH3ZPV"
       }
     ]
   }
