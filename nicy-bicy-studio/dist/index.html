@@ -14,11 +14,19 @@
   <link rel="alternate icon" href="./assets/favicon.ico">
   <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
   <link rel="stylesheet" href="./styles.css">
+  <style>
+    .christmas-purchase { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 24px 0 16px; }
+    .christmas-purchase .button { background: #f9d482; color: #142744; border-color: #f9d482; padding: 13px 14px; min-height: 44px; gap: 10px; font-size: .85rem; font-weight: 650; }
+    .christmas-purchase .button:nth-child(n+3) { background: transparent; color: #fff7e8; }
+    .christmas-purchase .button:hover { background: #fbe9c0; color: #142744; }
+    .christmas-purchase .button:focus-visible { outline: 3px solid #fff7e8; outline-offset: 3px; }
+    @media (max-width: 540px) { .christmas-purchase { grid-template-columns: 1fr; } }
+  </style>
   <script type="module" src="./app.js"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
-  <a class="announcement upcoming-announcement" href="#christmas-wonders">Coming soon: The Big Book of Little Christmas Wonders</a>
+  <a class="announcement upcoming-announcement" href="#christmas-wonders">Now available: The Big Book of Little Christmas Wonders</a>
   <header class="header">
     <a class="brand" href="#" aria-label="Nicy Bicy Studio home">
       <img class="brand-logo" src="./assets/brand-logo.svg" alt="Nicy Bicy Studio" width="215" height="73">
@@ -51,7 +59,7 @@
       <p id="results-count" class="results-count" aria-live="polite"></p><div id="book-grid" class="book-grid"></div><div id="empty-state" class="empty-state" hidden><span aria-hidden="true">☷</span><h3>A little room on your shelf.</h3><p id="empty-message">Save a book that catches your eye. You’ll find it here.</p><button class="button button-dark" id="reset-filters">Explore all books <span aria-hidden="true">↗</span></button></div>
       <a class="seasonal-discovery" href="#christmas-wonders">
         <img src="./assets/books/christmas-wonders-cover.jpg" alt="" width="640" height="640" loading="lazy">
-        <div><span class="eyebrow">SEASONAL BOOKS · COMING SOON</span>
+        <div><span class="eyebrow">SEASONAL BOOKS · AVAILABLE NOW</span>
           <h3>The Big Book of Little Christmas Wonders</h3>
           <p>Four illustrated Christmas read-alouds for ages 3–7. Discover the new title and meet Finn.</p>
           <span class="seasonal-discovery-cta">Explore the Seasonal Books series ↗</span></div>
@@ -109,16 +117,22 @@
     </section>
     <section id="christmas-wonders" class="christmas-feature section-pad" role="tabpanel" aria-labelledby="series-tab-seasonal" tabindex="0">
       <div class="christmas-feature-copy">
-        <p class="eyebrow">COMING SOON · CHRISTMAS READ-ALOUDS</p>
+        <p class="eyebrow">AVAILABLE NOW · CHRISTMAS READ-ALOUDS</p>
         <h2 id="christmas-wonders-title">The Big Book of <em>Little Christmas Wonders</em></h2>
         <p class="christmas-feature-intro">Four illustrated Christmas stories for ages 3–7. Pick one for bedtime or share a new adventure on each of four winter nights.</p>
         <p>Meet Finn and his very useful scarf, Lily and a fallen star, Ollie and his woodland neighbors, and Milo, the little elf who sees a new way to finish Santa’s last toy.</p>
         <ul class="christmas-feature-facts" aria-label="Book details">
           <li>Ages 3–7</li>
           <li>Four illustrated stories</li>
-          <li>Paperback and Kindle planned</li>
+          <li>120-page paperback and Kindle</li>
         </ul>
-        <p class="christmas-release-note">Check back for paperback and Kindle purchase links.</p>
+        <div class="christmas-purchase" role="group" aria-label="Choose an Amazon edition and marketplace">
+          <a class="button" href="https://www.amazon.ca/dp/B0HSXL4TSS" target="_blank" rel="noopener noreferrer">Paperback · Amazon.ca <span aria-hidden="true">↗</span></a>
+          <a class="button" href="https://www.amazon.com/dp/B0HSXL4TSS" target="_blank" rel="noopener noreferrer">Paperback · Amazon.com <span aria-hidden="true">↗</span></a>
+          <a class="button" href="https://www.amazon.ca/dp/B0H7YTVHJY" target="_blank" rel="noopener noreferrer">Kindle · Amazon.ca <span aria-hidden="true">↗</span></a>
+          <a class="button" href="https://www.amazon.com/dp/B0H7YTVHJY" target="_blank" rel="noopener noreferrer">Kindle · Amazon.com <span aria-hidden="true">↗</span></a>
+        </div>
+        <p class="christmas-release-note">See Amazon for current prices, availability and delivery options.</p>
       </div>
       <div class="christmas-art">
         <img class="christmas-feature-cover" src="./assets/books/christmas-wonders-cover.jpg" width="640" height="640" alt="The Big Book of Little Christmas Wonders cover, with Finn the reindeer, Ollie the snowman, Milo the elf, and a golden star in a snowy village." loading="lazy" decoding="async">
